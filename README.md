@@ -18,7 +18,7 @@ La instalación portátil verifica el SHA-256 de los archivos publicados por los
 
 ## Cómo se usa
 
-1. Abre `DescargaMultimedia.exe` y pega el enlace HTTP o HTTPS del audio o vídeo.
+1. Abre `DescargaMultimedia.exe` y usa **Pegar** junto al campo de enlace. También puedes usar el menú del botón derecho o **Ctrl+V**. El enlace debe ser HTTP o HTTPS.
 2. Selecciona **Audio** para guardar un MP3 o **Vídeo** para guardar un MP4.
 3. Revisa la ruta en **Guardar en**. Usa **Cambiar** para elegir otra carpeta.
 4. Pulsa **Descargar**. La ventana muestra el progreso y, al finalizar, ofrece **Abrir archivo**. También puedes usar **Abrir carpeta** para ver lo descargado.
@@ -27,7 +27,8 @@ El nombre del archivo incluye el título y el identificador del contenido. La di
 
 ## Actualizaciones y errores de descarga
 
-- **Actualizar la aplicación.** La versión aparece arriba a la derecha con el formato `2.año.mes.día`. **Buscar actualización** consulta GitHub y ofrece un enlace si hay una versión posterior.
+- **Actualizar la aplicación.** Pulsa **Buscar actualización** y confirma si quieres instalar la versión disponible. La aplicación comprueba el SHA-256 del archivo con GitHub y con `SHA256SUMS.txt`, verifica el producto y la versión, sustituye el ejecutable en la misma carpeta y se reinicia. Conserva una copia `.bak` de la versión anterior. Si Windows no permite iniciar el nuevo archivo, intenta restaurar el anterior. Necesitas permiso de escritura en la carpeta. Espera a que termine cualquier descarga antes de actualizar.
+- **Primera instalación del actualizador.** Si usas la versión 2.2026.12.16 o una anterior, [descarga el nuevo ejecutable](https://github.com/davidmotog/descarga-multimedia/releases/latest/download/DescargaMultimedia.exe) una vez. La versión aparece arriba a la derecha con el formato `2.año.mes.día` y una revisión adicional cuando hay varias publicaciones en el día.
 - **Resolver un error HTTP 403.** Con la instalación automática activada, la aplicación comprueba si hay una actualización para su copia portátil de yt-dlp o consulta WinGet si está disponible. Si cambia la versión activa, reintenta la descarga una vez.
 - **Ver qué ha fallado.** Despliega **Registro técnico** y revisa el mensaje del sitio o de la herramienta. Para los problemas específicos de YouTube, consulta la [guía oficial de yt-dlp sobre Deno](https://github.com/yt-dlp/yt-dlp/wiki/EJS).
 

@@ -14,14 +14,13 @@ using Microsoft.Web.WebView2.WinForms;
 
 internal sealed class Ventana : Form
 {
-    const string Publicaciones = "https://github.com/davidmotog/descarga-multimedia/releases";
     const string PaginaLocal = "https://descarga.example/index.html";
     readonly WebView2 web = new WebView2();
     readonly JavaScriptSerializer json = new JavaScriptSerializer();
     readonly Timer reloj = new Timer { Interval = 350 };
-    readonly HttpClient http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(12) };
+    readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(60), MaxResponseContentBufferSize = 32 * 1024 * 1024 };
     string carpeta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-    string log, resultado, archivo, formato, paginaVersion;
+    string log, resultado, archivo, formato;
     long longitudLog;
     PowerShell trabajo;
     IAsyncResult ejecucion;
@@ -30,6 +29,7 @@ internal sealed class Ventana : Form
     public Ventana()
     {
         Text = "Descarga Multimedia";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(900, 720);
         MinimumSize = new Size(580, 480);
@@ -51,10 +51,13 @@ internal sealed class Ventana : Form
             if (cerrando) return;
             var core = web.CoreWebView2;
             core.Settings.AreHostObjectsAllowed = false;
-            core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = true;
             core.Settings.IsStatusBarEnabled = false;
             core.AddWebResourceRequestedFilter(PaginaLocal, CoreWebView2WebResourceContext.Document);
+            core.AddWebResourceRequestedFilter("https://descarga.example/DM.png", CoreWebView2WebResourceContext.Image);
             core.WebResourceRequested += (s, e) => {
+                if (e.Request.Uri == "https://descarga.example/DM.png")
+                    e.Response = entorno.CreateWebResourceResponse(Programa.Recurso("DM.png"), 200, "OK", "Content-Type: image/png");
                 if (e.Request.Uri == PaginaLocal)
                     e.Response = entorno.CreateWebResourceResponse(Programa.Recurso("interfaz.html"), 200, "OK", "Content-Type: text/html; charset=utf-8");
             };
@@ -111,7 +114,7 @@ internal sealed class Ventana : Form
                     }
                     break;
                 case "descargar":
-                    if (trabajo == null) Descargar(peticion);
+                    if (!comprobando && trabajo == null) Descargar(peticion);
                     break;
                 case "abrirCarpeta":
                     if (!Directory.Exists(peticion.carpeta)) throw new IOException("La carpeta seleccionada todavía no existe.");
@@ -124,8 +127,9 @@ internal sealed class Ventana : Form
                 case "actualizar":
                     await BuscarVersion();
                     break;
-                case "verVersion":
-                    if (paginaVersion != null) Abrir(paginaVersion);
+                case "pegar":
+                    if (trabajo == null && !comprobando)
+                        Enviar(new { tipo = "pegado", texto = Clipboard.GetText().Trim() });
                     break;
             }
         }
@@ -143,27 +147,33 @@ internal sealed class Ventana : Form
 
     async Task BuscarVersion()
     {
-        if (comprobando) return;
+        if (comprobando || trabajo != null) return;
         comprobando = true;
-        paginaVersion = null;
+        string nuevo = null;
+        string texto = "Tienes la última versión.";
         try
         {
-            using (var respuesta = await http.GetAsync(Publicaciones + "/latest", HttpCompletionOption.ResponseHeadersRead))
-            {
-                var url = respuesta.Headers.Location;
-                string prefijo = Publicaciones + "/tag/v";
-                Version ultima;
-                if ((int)respuesta.StatusCode / 100 != 3 || url == null || !url.IsAbsoluteUri ||
-                    !url.AbsoluteUri.StartsWith(prefijo, StringComparison.Ordinal) ||
-                    !Version.TryParse(url.AbsoluteUri.Substring(prefijo.Length), out ultima))
-                    throw new InvalidDataException();
-                if (ultima > new Version(Programa.Version)) paginaVersion = url.AbsoluteUri;
-                Enviar(new { tipo = "actualizacion", disponible = paginaVersion != null,
-                    texto = paginaVersion == null ? "Tienes la última versión." : "Descargar versión " + ultima });
-            }
+            var p = await Actualizador.Consultar(http);
+            if (cerrando || p == null) return;
+            texto = "Actualización cancelada.";
+            if (MessageBox.Show(this, "Está disponible la versión " + p.tag_name + ".\n\n¿Quieres descargarla, sustituir el ejecutable actual y reiniciar la aplicación? Se guardará una copia de la versión anterior.",
+                Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            Enviar(new { tipo = "actualizando", texto = "Descargando y verificando " + p.tag_name + "…" });
+            string destino = Application.ExecutablePath;
+            nuevo = await Actualizador.Preparar(http, p, destino);
+            if (cerrando) return;
+            Actualizador.Instalar(nuevo, destino);
+            nuevo = null;
+            Close();
         }
-        catch (Exception ex) { Enviar(new { tipo = "actualizacion", disponible = false, texto = "No se pudo consultar GitHub. " + ex.GetBaseException().Message }); }
-        finally { comprobando = false; }
+        catch (UnauthorizedAccessException) { texto = "Sin permiso para actualizar. Mueve el programa a una carpeta donde puedas escribir."; }
+        catch (Exception ex) { texto = "No se pudo actualizar. " + ex.GetBaseException().Message; }
+        finally
+        {
+            comprobando = false;
+            if (nuevo != null) try { File.Delete(nuevo); } catch (IOException) { }
+            Enviar(new { tipo = "actualizacion", texto });
+        }
     }
 
     void Descargar(Solicitud peticion)

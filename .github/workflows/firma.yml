@@ -41,12 +41,12 @@ jobs:
           $destino = Join-Path $carpeta $nombre
           .\Compilar.ps1 -Salida $destino | Out-Null
           $info = (Get-Item -LiteralPath $destino).VersionInfo
-          if ($info.ProductName -ne 'Descarga Multimedia' -or $info.FileVersion -notmatch '^\d+\.\d{4}\.\d{1,2}\.\d{1,2}$') {
+          if ($info.ProductName -ne 'Descarga Multimedia' -or $info.ProductVersion -notmatch '^\d+\.\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d+)?$') {
             throw 'Los metadatos del producto o de la versión no coinciden.'
           }
           "ruta=$destino" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           "ejecutable=$nombre" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "version=$($info.FileVersion)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "version=$($info.ProductVersion)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Guardar el ejecutable compilado
         id: artefacto
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -98,7 +98,7 @@ jobs:
               $firma.SignerCertificate.GetNameInfo('SimpleName', $false) -ne 'SignPath Foundation') {
             throw 'La firma, el editor o el sello de tiempo no son válidos.'
           }
-          if ($archivo.VersionInfo.ProductName -ne 'Descarga Multimedia' -or $archivo.VersionInfo.FileVersion -ne $env:VERSION_ESPERADA) {
+          if ($archivo.VersionInfo.ProductName -ne 'Descarga Multimedia' -or $archivo.VersionInfo.ProductVersion -ne $env:VERSION_ESPERADA) {
             throw 'Los metadatos del binario firmado no coinciden con la compilación.'
           }
           $sha256 = (Get-FileHash -LiteralPath $ejecutable -Algorithm SHA256).Hash.ToLowerInvariant()

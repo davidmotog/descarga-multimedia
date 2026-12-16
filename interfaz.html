@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <title>Descarga Multimedia</title>
 <style>
 :root{color-scheme:light;--ink:#172b24;--green:#14503d;--lime:#d9f57c;--paper:#f5f5ef;--line:#d7dcd1;--muted:#53635b;font:15px/1.45 "Inter","Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:wait;opacity:.6}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #568a52;outline-offset:3px}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px clamp(18px,5vw,56px);background:#173b2f;color:white}.brand,.tools,.row,.choice,.footer,.actions{display:flex;align-items:center;gap:12px}.brand{font-weight:650;font-size:17px;letter-spacing:-.4px}.mark{display:grid;place-items:center;background:var(--lime);color:var(--ink);width:32px;height:32px;border-radius:9px;font-size:24px;line-height:1}.version{font:12px "IBM Plex Mono",Consolas,monospace;color:#d2e3d5;white-space:nowrap}.tools button{color:white;background:transparent;border:1px solid #648477;border-radius:7px;padding:6px 10px;font-size:12px}.tools button:hover{background:#305645}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px clamp(18px,5vw,56px);background:#173b2f;color:white}.brand,.tools,.row,.choice,.footer,.actions{display:flex;align-items:center;gap:12px}.brand{font-weight:650;font-size:17px;letter-spacing:-.4px}.mark{width:42px;height:42px;border-radius:10px}.version{font:12px "IBM Plex Mono",Consolas,monospace;color:#d2e3d5;white-space:nowrap}.tools button{color:white;background:transparent;border:1px solid #648477;border-radius:7px;padding:6px 10px;font-size:12px}.tools button:hover{background:#305645}
 main{max-width:840px;margin:auto;padding:28px clamp(18px,4vw,44px) 24px}.update{text-align:right;margin:0 0 12px;color:var(--muted);font-size:13px}.link{border:0;background:none;color:var(--green);text-decoration:underline;padding:2px 0}
 h1{font-family:"Bricolage Grotesque","Segoe UI",sans-serif;font-size:clamp(30px,4.5vw,42px);line-height:1.12;letter-spacing:-1.7px;margin:0 0 19px;font-weight:650}.panel,.activity{background:#fff;border:1px solid var(--line);border-radius:14px}.panel{padding:21px 25px}.field{margin-bottom:16px}.label,legend{display:block;font-size:13px;font-weight:650;margin:0 0 6px}input[type=url],input[type=text]{width:100%;color:var(--ink);background:#fafbf8;border:1px solid #bdc7be;border-radius:7px;padding:10px 12px;min-width:0}input::placeholder{color:#728078}.row input{flex:1}.small{border:1px solid #bfc9c0;border-radius:7px;background:#fff;padding:8px 13px;white-space:nowrap}.small:hover{background:#f1f5ed}
 fieldset{border:0;padding:0;margin:0 0 16px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{position:relative;border:1px solid var(--line);border-radius:8px;padding:11px 14px;cursor:pointer;font-weight:600}.choice:has(input:checked){border-color:var(--green);background:#eff6e9;box-shadow:inset 0 0 0 1px var(--green)}input[type=radio],input[type=checkbox]{accent-color:var(--green)}.choice input{margin:0}.choice .type{margin-left:auto;font:12px Consolas,monospace;color:var(--muted)}
@@ -18,12 +18,12 @@ fieldset{border:0;padding:0;margin:0 0 16px}.choices{display:grid;grid-template-
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="mark" aria-hidden="true">↓</span>Descarga Multimedia</div><div class="tools"><span class="version" id="version"></span><button id="update" type="button">Buscar actualización</button></div></header>
+<header><div class="brand"><img class="mark" src="DM.png" alt="">Descarga Multimedia</div><div class="tools"><span class="version" id="version"></span><button id="update" type="button">Buscar actualización</button></div></header>
 <main>
-<p id="updateArea" class="update" role="status" hidden><span id="updateText"></span><button class="link" id="release" hidden></button></p>
+<p id="updateArea" class="update" role="status" hidden><span id="updateText"></span></p>
 <h1>Nueva descarga</h1>
 <form id="form" class="panel">
-<div class="field"><label class="label" for="url">Enlace de vídeo o audio</label><input id="url" type="url" placeholder="https://…" autocomplete="off" required></div>
+<div class="field"><label class="label" for="url">Enlace de vídeo o audio</label><div class="row"><input id="url" type="url" placeholder="https://…" autocomplete="off" required><button class="small" type="button" id="paste">Pegar</button></div></div>
 <fieldset><legend>Formato de salida</legend><div class="choices">
 <label class="choice"><input type="radio" name="modo" value="mp3">Audio<span class="type">MP3</span></label>
 <label class="choice"><input type="radio" name="modo" value="mp4" checked>Vídeo<span class="type">MP4</span></label></div></fieldset>
@@ -40,7 +40,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}.choices{display:grid;grid-template-
 const el = id => document.getElementById(id);
 const send = (accion, datos = {}) => window.chrome.webview.postMessage({accion, ...datos});
 const controls = [...el('form').elements];
-function lock(busy) { for (const control of controls) control.disabled = busy; }
+function lock(busy) { el("update").disabled = busy; for (const control of controls) control.disabled = busy; }
 function state(kind, title, message = '') {
   el('activity').dataset.state = kind; el('status').textContent = title;
   el('info').textContent = message; el('info').hidden = !message;
@@ -68,9 +68,9 @@ el('form').onsubmit = e => {
 el('browse').onclick = () => send('carpeta',{carpeta:el('folder').value});
 el('openFolder').onclick = () => send('abrirCarpeta',{carpeta:el('folder').value});
 el('openFile').onclick = () => send('abrirArchivo');
-el('release').onclick = () => send('verVersion');
+el('paste').onclick = () => send('pegar');
 el('update').onclick = () => {
-  el('update').disabled = true; el('updateArea').hidden = false; el('release').hidden = true;
+  lock(true); el('updateArea').hidden = false;
   el('updateText').textContent = 'Consultando GitHub…'; send('actualizar');
 };
 window.chrome.webview.addEventListener('message', ({data}) => {
@@ -81,10 +81,11 @@ window.chrome.webview.addEventListener('message', ({data}) => {
     case 'terminar': lock(false); state('done','Descarga completada',data.archivo); el('openFile').hidden = false; break;
     case 'fallo': lock(false); state('error','Revisa la descarga',data.texto); break;
     case 'aviso': el('info').textContent = data.texto; el('info').hidden = false; break;
-    case 'actualizacion':
-      el('update').disabled = false; el('release').hidden = !data.disponible;
-      el('release').textContent = data.disponible ? data.texto : '';
-      el('updateText').textContent = data.disponible ? '' : data.texto; break;
+    case 'pegado':
+      if (!data.texto) { state('error','El portapapeles no contiene texto.'); break; }
+      el('url').value = data.texto; el('url').focus(); break;
+    case 'actualizacion': lock(false); el('updateText').textContent = data.texto; break;
+    case 'actualizando': el('updateText').textContent = data.texto; break;
   }
 });
 send('listo');

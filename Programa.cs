@@ -9,13 +9,14 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Descarga Multimedia")]
 [assembly: AssemblyProduct("Descarga Multimedia")]
 [assembly: AssemblyDescription("Descarga local de audio y vídeo")]
-[assembly: AssemblyVersion(Programa.Version)]
-[assembly: AssemblyFileVersion(Programa.Version)]
+[assembly: AssemblyVersion(Programa.VersionBase)]
+[assembly: AssemblyFileVersion(Programa.VersionBase)]
 [assembly: AssemblyInformationalVersion(Programa.Version)]
 
 internal static class Programa
 {
-    public const string Version = "2.2026.12.16";
+    public const string VersionBase = "2.2026.12.16";
+    public const string Version = VersionBase + ".2";
     public static readonly string Datos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DescargaMultimedia");
     static readonly Dictionary<string, Assembly> bibliotecas = new Dictionary<string, Assembly>();
 
