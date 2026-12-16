@@ -12,7 +12,9 @@ Si Windows impide abrir el archivo, consulta [qué hacer si Windows 11 bloquea e
 
 - **Windows** con Microsoft Edge WebView2 Runtime. Si la ventana indica que falta, instala [WebView2 Runtime desde Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
 - **yt-dlp y FFmpeg** para la descarga y la conversión. Para los enlaces de YouTube, la aplicación también comprueba **Deno**.
-- **WinGet** si quieres que la aplicación instale las herramientas que falten. Activa la casilla correspondiente antes de descargar. Si la dejas desmarcada, el registro indica cómo instalar cada herramienta manualmente.
+- Activa **Permitir instalar herramientas automáticamente** para que la aplicación instale las que falten. En Windows x64, incluido Windows 10 LTSC, puede descargarlas en la carpeta del usuario cuando WinGet falta o falla.
+
+La instalación portátil verifica el SHA-256 de los archivos publicados por los proyectos y guarda los ejecutables en `%LOCALAPPDATA%\DescargaMultimedia\Herramientas`. También puedes colocar `yt-dlp.exe`, `ffmpeg.exe`, `ffprobe.exe` y `deno.exe` junto a la aplicación o ponerlos en el PATH.
 
 ## Cómo se usa
 
@@ -26,7 +28,7 @@ El nombre del archivo incluye el título y el identificador del contenido. La di
 ## Actualizaciones y errores de descarga
 
 - **Actualizar la aplicación.** La versión aparece arriba a la derecha con el formato `2.año.mes.día`. **Buscar actualización** consulta GitHub y ofrece un enlace si hay una versión posterior.
-- **Resolver un error HTTP 403.** Si activas la casilla de WinGet y se produce ese error, la aplicación busca una actualización de yt-dlp. Cuando detecta que ha cambiado la versión activa, reintenta la descarga una vez.
+- **Resolver un error HTTP 403.** Con la instalación automática activada, la aplicación comprueba si hay una actualización para su copia portátil de yt-dlp o consulta WinGet si está disponible. Si cambia la versión activa, reintenta la descarga una vez.
 - **Ver qué ha fallado.** Despliega **Registro técnico** y revisa el mensaje del sitio o de la herramienta. Para los problemas específicos de YouTube, consulta la [guía oficial de yt-dlp sobre Deno](https://github.com/yt-dlp/yt-dlp/wiki/EJS).
 
 Si instalaste yt-dlp con WinGet, puedes actualizarlo también desde PowerShell.
@@ -67,7 +69,7 @@ El proyecto está preparado para solicitar la firma gratuita de [SignPath Founda
 
 El mantenedor del código y responsable de revisar cambios y aprobar solicitudes de firma es [davidmotog](https://github.com/davidmotog). El [flujo de GitHub Actions](.github/workflows/firma.yml) compila desde el repositorio y comprueba la firma Authenticode, el sello de tiempo y el editor antes de generar el SHA-256 del ejecutable firmado.
 
-La aplicación carga la interfaz desde el propio ejecutable. Al pulsar **Descargar**, yt-dlp contacta con el sitio del enlace. **Buscar actualización** consulta GitHub y la casilla de WinGet permite a la herramienta usar el repositorio de WinGet para instalar o actualizar dependencias.
+La aplicación carga la interfaz desde el propio ejecutable. Al pulsar **Descargar**, yt-dlp contacta con el sitio del enlace. **Buscar actualización** consulta GitHub. La instalación automática de herramientas consulta WinGet o las publicaciones de los proveedores en GitHub.
 
 ## Licencia
 

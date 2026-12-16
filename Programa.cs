@@ -15,7 +15,7 @@ using System.Windows.Forms;
 
 internal static class Programa
 {
-    public const string Version = "2.2026.11.22";
+    public const string Version = "2.2026.12.16";
     public static readonly string Datos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DescargaMultimedia");
     static readonly Dictionary<string, Assembly> bibliotecas = new Dictionary<string, Assembly>();
 

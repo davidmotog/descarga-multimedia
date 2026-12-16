@@ -185,7 +185,9 @@ internal sealed class Ventana : Form
             trabajo = PowerShell.Create();
             trabajo.AddScript(Programa.Texto("Descargar.ps1")).AddParameter("Url", enlace.AbsoluteUri)
                 .AddParameter("Folder", carpeta).AddParameter("LogFile", log).AddParameter("Mode", formato)
-                .AddParameter("AllowInstall", peticion.permitir).AddParameter("ResultFile", resultado);
+                .AddParameter("AllowInstall", peticion.permitir).AddParameter("ResultFile", resultado)
+                .AddParameter("AppFolder", AppDomain.CurrentDomain.BaseDirectory)
+                .AddParameter("ToolsFolder", Path.Combine(Programa.Datos, "Herramientas"));
             ejecucion = trabajo.BeginInvoke();
             Enviar(new { tipo = "empezar", carpeta });
             reloj.Start();
